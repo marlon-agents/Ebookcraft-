@@ -4,7 +4,7 @@ Word-synced audiobook reader, multi-voice dialogue segmenter, and client-side EP
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Live Site](https://img.shields.io/badge/GitHub%20Pages-Live%20App-0B1726.svg)](https://marlon-agents.github.io/Ebookcraft-/)
-[![CI](https://img.shields.io/badge/CI-Vitest%20%2B%20Cargo-2F855A.svg)](.github/workflows/deploy-pages.yml)
+[![CI](https://github.com/marlon-agents/Ebookcraft-/actions/workflows/ci.yml/badge.svg)](https://github.com/marlon-agents/Ebookcraft-/actions/workflows/ci.yml)
 
 **Live GitHub Pages App:** [https://marlon-agents.github.io/Ebookcraft-/](https://marlon-agents.github.io/Ebookcraft-/)
 
