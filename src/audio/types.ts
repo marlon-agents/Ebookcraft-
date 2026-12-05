@@ -84,7 +84,12 @@ export interface BookRecord {
   stickers: VoiceStickerSample[];
 }
 
-export type TtsMode = "demo-synth" | "web-speech" | "byok-openai" | "byok-elevenlabs";
+export type TtsMode =
+  | "kokoro-neural"
+  | "web-speech"
+  | "demo-synth"
+  | "byok-openai"
+  | "byok-elevenlabs";
 
 export interface ByokConfig {
   mode: TtsMode;

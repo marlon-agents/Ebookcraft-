@@ -439,8 +439,9 @@ export const OpenBookSpread: React.FC<OpenBookSpreadProps> = ({
                     fontSize: "0.76rem",
                   }}
                 >
-                  <option value="demo-synth">{t.audioModeDemo}</option>
+                  <option value="kokoro-neural">{t.audioModeKokoro}</option>
                   <option value="web-speech">{t.audioModeWebSpeech}</option>
+                  <option value="demo-synth">{t.audioModeDemo}</option>
                   <option value="byok-openai">{t.audioModeByok} (OpenAI/Kokoro)</option>
                   <option value="byok-elevenlabs">{t.audioModeByok} (ElevenLabs)</option>
                 </select>

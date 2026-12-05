@@ -84,8 +84,9 @@ export const TtsSettingsModal: React.FC<TtsSettingsModalProps> = ({
                 background: "#FFFFFF",
               }}
             >
+              <option value="kokoro-neural">Neural AI (Kokoro-82M Free in Browser, WebGPU/WASM)</option>
+              <option value="web-speech">Browser Web Speech API (Natural/OS Voices)</option>
               <option value="demo-synth">Demo Synth (Offline Aligned WAV + Word Cursor)</option>
-              <option value="web-speech">Browser Web Speech API (Native OS Voices)</option>
               <option value="byok-openai">BYOK OpenAI-Compatible (/v1/audio/speech)</option>
               <option value="byok-elevenlabs">BYOK ElevenLabs (/with-timestamps)</option>
             </select>

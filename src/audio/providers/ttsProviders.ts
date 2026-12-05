@@ -45,11 +45,18 @@ export function pickVoiceForProfile(
 
   const targetLang = language.toLowerCase().startsWith("pt") ? "pt" : "en";
   const matching = voices.filter((v) => v.lang.toLowerCase().startsWith(targetLang));
-  const pool = matching.length > 0 ? matching : voices;
+  const rawPool = matching.length > 0 ? matching : voices;
+
+  // Prefer neural / online / Google voices over robotic legacy SAPI voices
+  const pool = [...rawPool].sort((a, b) => {
+    const score = (name: string) =>
+      (/natural|neural|online/i.test(name) ? 3 : 0) + (/google/i.test(name) ? 2 : 0);
+    return score(b.name) - score(a.name);
+  });
 
   const isFemaleTimbre = profile.timbre === "crisp-alto";
-  const femaleHint = /female|zira|aria|jenny|samantha|victoria|karen|maria|francisca|luciana|google uk english female/i;
-  const maleHint = /male|david|mark|daniel|alex|ryan|antonio|ricardo|google uk english male/i;
+  const femaleHint = /female|zira|aria|jenny|ava|emma|sonia|libby|samantha|victoria|karen|maria|francisca|thalita|luciana|google uk english female/i;
+  const maleHint = /male|andrew|brian|christopher|ryan|george|david|mark|daniel|alex|antonio|donato|fabio|ricardo|google uk english male/i;
 
   if (isFemaleTimbre) {
     const f = pool.find((v) => femaleHint.test(v.name));

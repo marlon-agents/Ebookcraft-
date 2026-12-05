@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { synthesizeKokoroSegmentWav } from "./audio/providers/kokoroBrowserProvider";
 import {
   fetchElevenLabsWithTimestamps,
   fetchOpenAiCompatibleAudio,
@@ -122,6 +123,110 @@ export const App: React.FC = () => {
     if (!isPlaying) return;
 
     const totalMs = Math.max(1, activeChapter.totalDurationMs);
+
+    if (ttsConfig.mode === "kokoro-neural") {
+      const startWordIdx = Math.max(0, findActiveWordIndex(activeChapter.words, currentMs));
+      const startWord = activeChapter.words[startWordIdx];
+      let segIdx = startWord
+        ? activeChapter.segments.findIndex((s) => s.id === startWord.segmentId)
+        : 0;
+      if (segIdx < 0) segIdx = 0;
+
+      let active = true;
+      let timer: number | null = null;
+      let currentObjectUrl: string | null = null;
+      const clearSegmentTimer = () => {
+        if (timer !== null) {
+          window.clearInterval(timer);
+          timer = null;
+        }
+      };
+
+      const playKokoroSegment = async (idx: number, wordOffset: number) => {
+        clearSegmentTimer();
+        if (currentObjectUrl && typeof URL.revokeObjectURL === "function") {
+          URL.revokeObjectURL(currentObjectUrl);
+          currentObjectUrl = null;
+        }
+        if (!active || idx >= activeChapter.segments.length) {
+          setIsPlaying(false);
+          setCurrentMs(0);
+          return;
+        }
+        const seg = activeChapter.segments[idx];
+        const voiceProfile =
+          activeBook.cast.find((v) => v.id === seg.voiceId) ?? activeBook.cast[0];
+        const sliceText = seg.words.slice(wordOffset).map((w) => w.text).join(" ");
+        const segStartMs = seg.words[wordOffset]?.startMs ?? seg.words[0]?.startMs ?? 0;
+        const segEndMs = seg.words[seg.words.length - 1]?.endMs ?? segStartMs;
+
+        try {
+          const wavBlob = await synthesizeKokoroSegmentWav(sliceText, voiceProfile, (msg) => {
+            if (active) setEngineNotice(msg);
+          });
+          if (!active) return;
+          setEngineNotice(null);
+
+          currentObjectUrl = URL.createObjectURL(wavBlob);
+          const audio = new Audio(currentObjectUrl);
+          audio.playbackRate = playbackRate;
+          audioElRef.current = audio;
+
+          audio.onloadedmetadata = () => {
+            if (!active) return;
+            const audioDurMs = Number.isFinite(audio.duration)
+              ? Math.max(200, audio.duration * 1000)
+              : Math.max(200, segEndMs - segStartMs);
+            clearSegmentTimer();
+            timer = window.setInterval(() => {
+              if (!active) return;
+              const ratio = Math.min(1, (audio.currentTime * 1000) / audioDurMs);
+              setCurrentMs(segStartMs + ratio * (segEndMs - segStartMs));
+            }, 50);
+          };
+
+          audio.onended = () => {
+            clearSegmentTimer();
+            void playKokoroSegment(idx + 1, 0);
+          };
+          audio.onerror = () => {
+            clearSegmentTimer();
+            void playKokoroSegment(idx + 1, 0);
+          };
+
+          await audio.play();
+        } catch (err) {
+          if (!active) return;
+          setEngineNotice(
+            err instanceof Error
+              ? `Kokoro-82M unavailable (${err.message}); using Browser Web Speech.`
+              : "Kokoro-82M unavailable; using Browser Web Speech.",
+          );
+          setTtsConfig((prev) => ({
+            ...prev,
+            mode: isWebSpeechAvailable() ? "web-speech" : "demo-synth",
+          }));
+        }
+      };
+
+      const firstSeg = activeChapter.segments[segIdx];
+      const localOffset = startWord
+        ? Math.max(
+            0,
+            firstSeg.words.findIndex((w) => w.globalIndex === startWord.globalIndex),
+          )
+        : 0;
+      void playKokoroSegment(segIdx, localOffset);
+
+      return () => {
+        active = false;
+        clearSegmentTimer();
+        stopAllAudio();
+        if (currentObjectUrl && typeof URL.revokeObjectURL === "function") {
+          URL.revokeObjectURL(currentObjectUrl);
+        }
+      };
+    }
 
     if (ttsConfig.mode === "web-speech" && isWebSpeechAvailable()) {
       const startWordIdx = Math.max(0, findActiveWordIndex(activeChapter.words, currentMs));

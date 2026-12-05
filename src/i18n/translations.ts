@@ -22,6 +22,7 @@ export interface TranslationDictionary {
   readerPerformance: string;
   readerFullCast: string;
   readerOpenInStudio: string;
+  audioModeKokoro: string;
   audioModeDemo: string;
   audioModeWebSpeech: string;
   audioModeByok: string;
@@ -83,6 +84,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
     readerPerformance: "Audio",
     readerFullCast: "Multi-voice + SFX",
     readerOpenInStudio: "Open in Studio",
+    audioModeKokoro: "Neural AI (Kokoro 82M - Free)",
     audioModeDemo: "Demo Synth (Offline WAV)",
     audioModeWebSpeech: "Browser TTS (Web Speech)",
     audioModeByok: "BYOK Endpoint",
@@ -144,6 +146,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
     readerPerformance: "Áudio",
     readerFullCast: "Múltiplas vozes + SFX",
     readerOpenInStudio: "Editar no Estúdio",
+    audioModeKokoro: "Neural AI (Kokoro 82M - Free)",
     audioModeDemo: "Síntese Demo (WAV Offline)",
     audioModeWebSpeech: "TTS do Navegador (Web Speech)",
     audioModeByok: "Endpoint BYOK",
@@ -205,6 +208,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
     readerPerformance: "Audio",
     readerFullCast: "Múltiples voces + SFX",
     readerOpenInStudio: "Abrir en Estudio",
+    audioModeKokoro: "Neural AI (Kokoro 82M - Free)",
     audioModeDemo: "Síntesis Demo (WAV Offline)",
     audioModeWebSpeech: "TTS del Navegador",
     audioModeByok: "Endpoint BYOK",
@@ -266,6 +270,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
     readerPerformance: "Audio",
     readerFullCast: "Voix multiples + SFX",
     readerOpenInStudio: "Ouvrir dans Studio",
+    audioModeKokoro: "Neural AI (Kokoro 82M - Gratuit)",
     audioModeDemo: "Synthèse Démo (WAV)",
     audioModeWebSpeech: "TTS Navigateur",
     audioModeByok: "Endpoint BYOK",
