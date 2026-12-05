@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Sparkles, Volume2 } from "lucide-react";
+import { BookMarked, Volume2 } from "lucide-react";
 import type { BookRecord, SfxKind } from "../../audio/types";
 import { useI18n } from "../../i18n/I18nContext";
 
@@ -120,7 +120,7 @@ export const CastShowcase: React.FC<CastShowcaseProps> = ({
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px" }}>
-            <Sparkles size={16} color="#B4691E" />
+            <BookMarked size={16} color="#B4691E" />
             <span
               style={{
                 fontFamily: "var(--font-mono)",

@@ -1,27 +1,27 @@
 import React from "react";
-import { Cpu, FileCode2, Layers, ShieldCheck } from "lucide-react";
+import { Cpu, FileAudio, FileCode2, Layers } from "lucide-react";
 
 export const ArchitecturePage: React.FC = () => {
   const cards = [
     {
       icon: <Layers size={20} color="#B4691E" />,
-      title: "1. Modular Clean-Room Design",
-      body: "Built around independent layers: a tactile paper/stage CSS token system, pure TypeScript EPUB/Markdown parsers, O(log n) word-timestamp synchronization, and pluggable Web Audio / TTS providers.",
+      title: "1. Layered Client-Side Design",
+      body: "Four decoupled modules: CSS paper-and-stage tokens, pure TypeScript EPUB/Markdown parsers, O(log n) word-timestamp lookup, and interchangeable Web Audio / TTS providers.",
     },
     {
       icon: <Cpu size={20} color="#B4691E" />,
       title: "2. Word-Synced Playback Engine",
-      body: "Every word token stores [startMs, endMs, segmentId]. Binary search maps audio clock ticks to the active word while clicking any word resolves the exact seek timestamp immediately.",
+      body: "Every word token stores [startMs, endMs, segmentId]. Binary search maps playback clock ticks to the active word while clicking any word seeks directly to its startMs offset.",
     },
     {
       icon: <FileCode2 size={20} color="#B4691E" />,
-      title: "3. Client-Side EPUB & Dialogue Studio",
-      body: "JSZip inspects META-INF/container.xml, OPF manifest, and spine chapters directly in browser memory. Quoted dialogue and speaker cues auto-assign character VoiceProfiles.",
+      title: "3. Browser EPUB & Dialogue Parser",
+      body: "JSZip reads META-INF/container.xml, OPF manifests, and spine XHTML chapters directly in browser memory. Quoted dialogue and speaker tags assign character VoiceProfiles.",
     },
     {
-      icon: <ShieldCheck size={20} color="#B4691E" />,
-      title: "4. Zero Lock-In & Open Formats",
-      body: "Export structured Ebookcraft JSON projects, standard WebVTT/SRT subtitles, or synthesized 16-bit PCM WAV files — ready for any player or self-hosted Kokoro/Piper pipeline.",
+      icon: <FileAudio size={20} color="#B4691E" />,
+      title: "4. Open Export Formats",
+      body: "Export structured Ebookcraft JSON projects, standard WebVTT/SRT subtitles, or 16-bit mono PCM WAV audio for local playback or self-hosted Kokoro and Piper pipelines.",
     },
   ];
 
@@ -35,17 +35,17 @@ export const ArchitecturePage: React.FC = () => {
           fontWeight: 500,
         }}
       >
-        Clean-Room Open Architecture
+        System Architecture
       </h1>
       <p style={{ margin: "0 0 28px", color: "var(--ink-secondary)", fontSize: "1rem" }}>
-        Ebookcraft is an MIT-licensed interactive audiobook reader and converter designed around
-        open web standards and zero proprietary dependencies.
+        Ebookcraft is an MIT-licensed audiobook reader and EPUB converter built with React,
+        TypeScript, and the Web Audio API without external audio or runtime service dependencies.
       </p>
 
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))",
           gap: "18px",
         }}
       >

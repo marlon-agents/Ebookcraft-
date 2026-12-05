@@ -6,6 +6,7 @@ import { I18nProvider } from "../../i18n/I18nContext";
 
 beforeEach(() => {
   window.localStorage.clear();
+  window.location.hash = "";
 });
 
 function renderApp() {
@@ -46,23 +47,26 @@ describe("Ebookcraft App", () => {
     // Switch language to Portuguese (pt-BR)
     const langSelect = screen.getByLabelText("Language");
     await user.selectOptions(langSelect, "pt-BR");
-    expect(screen.getByText("Audiolivros vivos em código aberto")).toBeInTheDocument();
+    expect(screen.getByText("Livros narrados, palavra por palavra")).toBeInTheDocument();
 
     // Navigate to Catalog and filter
     await user.click(screen.getByRole("button", { name: "Ouvir" }));
     const searchInput = screen.getByLabelText("Buscar por título ou autor...");
     await user.type(searchInput, "Machado");
-    expect(screen.getByText("Dom Casmurro")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Dom Casmurro" })).toBeInTheDocument();
     expect(screen.queryByText("Frankenstein")).not.toBeInTheDocument();
 
     // Navigate to Studio, parse manuscript, and send back to Open-Book Reader
     await user.click(screen.getByRole("button", { name: "Estúdio" }));
     await user.click(screen.getByRole("button", { name: "Processar e Segmentar" }));
     expect(screen.getByRole("button", { name: /Exportar WebVTT/i })).toBeInTheDocument();
+    expect(screen.getByText(/3 voices · \d+ words/i)).toBeInTheDocument();
+    expect(screen.getAllByRole("option", { name: /Ogilvy/i }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("option", { name: /Henderson/i }).length).toBeGreaterThan(0);
 
     await user.click(screen.getByRole("button", { name: "Testar no Leitor Aberto" }));
     expect(
-      screen.getByRole("heading", { name: "Midnight at the Observatory" }),
+      screen.getByRole("heading", { name: "The War of the Worlds" }),
     ).toBeInTheDocument();
   });
 });

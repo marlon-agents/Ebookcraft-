@@ -25,9 +25,29 @@ import { CraftStudioPage } from "./components/Studio/CraftStudioPage";
 import { PUBLIC_DOMAIN_BOOKS } from "./data/publicDomainBooks";
 import { useI18n } from "./i18n/I18nContext";
 
+const VALID_ROUTES: AppRoute[] = ["home", "listen", "studio", "architecture"];
+
+function readRouteFromHash(): AppRoute {
+  if (typeof window === "undefined") return "home";
+  const raw = window.location.hash.replace(/^#\/?/, "");
+  return (VALID_ROUTES as string[]).includes(raw) ? (raw as AppRoute) : "home";
+}
+
 export const App: React.FC = () => {
   const { t } = useI18n();
-  const [route, setRoute] = useState<AppRoute>("home");
+  const [route, setRouteState] = useState<AppRoute>(readRouteFromHash);
+  const setRoute = useCallback((next: AppRoute) => {
+    setRouteState(next);
+    if (typeof window !== "undefined") {
+      window.location.hash = next === "home" ? "" : next;
+    }
+  }, []);
+
+  useEffect(() => {
+    const onHashChange = () => setRouteState(readRouteFromHash());
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
   const [books, setBooks] = useState<BookRecord[]>(PUBLIC_DOMAIN_BOOKS);
   const [activeBookId, setActiveBookId] = useState<string>(PUBLIC_DOMAIN_BOOKS[0].id);
   const [studioSeedBook, setStudioSeedBook] = useState<BookRecord | null>(null);

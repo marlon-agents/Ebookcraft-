@@ -48,8 +48,11 @@ function inferSfxCues(text: string): SfxCue[] {
 }
 
 function detectSpeakerAttribution(sentence: string): string | null {
+  const honorific = "(?:(?:Dr|Mr|Mrs|Miss|Ms)\\.?\\s+)?";
   const patterns = [
-    /(?:said|asked|replied|whispered|cried|answered|murmured|exclaimed)\s+([A-Z][a-zA-Z'-]{1,20})/,
+    new RegExp(
+      `(?:said|asked|replied|whispered|cried|answered|murmured|exclaimed|called)\\s+${honorific}([A-Z][a-zA-Z'-]{1,20})`,
+    ),
     /([A-Z][a-zA-Z'-]{1,20})\s+(?:said|asked|replied|whispered|cried|answered|murmured|exclaimed)/,
     /(?:disse|perguntou|respondeu|murmurou|gritou)\s+([A-ZÀ-Ú][a-zA-ZÀ-ú'-]{1,20})/,
     /(?:dijo|preguntó|respondió)\s+([A-ZÁ-Ú][a-zA-Zá-ú'-]{1,20})/,
@@ -74,8 +77,8 @@ export function createDefaultNarratorVoice(): VoiceProfile {
     pitch: 1.0,
     rate: 1.0,
     timbre: "warm-baritone",
-    description: "Balanced story narrator voice",
-    sampleLine: "Let us open the volume and begin the tale.",
+    description: "Primary narrative voice",
+    sampleLine: "Chapter I.",
     accentColor: "#B4691E",
   };
 }
@@ -122,8 +125,8 @@ export function segmentChapterIntoAudiobook(params: {
       pitch: pitchOffsets[timbre],
       rate: 1.02,
       timbre,
-      description: `Auto-detected dialogue voice for ${speakerName}`,
-      sampleLine: `My name is ${speakerName}.`,
+      description: `Detected dialogue voice for ${speakerName}`,
+      sampleLine: `${speakerName} speaking.`,
       accentColor: COLOR_CYCLE[charCounter % COLOR_CYCLE.length],
     };
     charCounter += 1;

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { BookOpen, Search, Wand2 } from "lucide-react";
+import { BookOpen, PenTool, Search } from "lucide-react";
 import type { BookRecord } from "../../audio/types";
 import { useI18n } from "../../i18n/I18nContext";
 import { CoverArtwork } from "../CoverArtwork";
@@ -162,7 +162,13 @@ export const CatalogWall: React.FC<CatalogWallProps> = ({
             }}
           >
             <div>
-              <CoverArtwork title={book.title} palette={book.coverPalette} />
+              <CoverArtwork
+                title={book.title}
+                author={book.author}
+                year={book.year}
+                chapterLabel={book.chapters[0]?.title}
+                palette={book.coverPalette}
+              />
               <div
                 style={{
                   marginTop: "12px",
@@ -210,7 +216,7 @@ export const CatalogWall: React.FC<CatalogWallProps> = ({
                 style={{ fontSize: "0.82rem", padding: "7px 10px" }}
                 title={t.catalogOpenStudio}
               >
-                <Wand2 size={14} />
+                <PenTool size={14} />
               </button>
             </div>
           </article>

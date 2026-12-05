@@ -1,0 +1,20 @@
+{
+  "name": "Ebookcraft — Audiobook Reader & EPUB Studio",
+  "short_name": "Ebookcraft",
+  "description": "MIT-licensed audiobook reader and browser EPUB/Markdown converter with word-level click-to-seek, multi-voice cast routing, and Web Audio sound effects.",
+  "start_url": "./",
+  "scope": "./",
+  "lang": "en",
+  "display": "standalone",
+  "background_color": "#0B1726",
+  "theme_color": "#0B1726",
+  "categories": ["books", "education", "utilities"],
+  "icons": [
+    {
+      "src": "og-banner.png",
+      "sizes": "1200x675",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

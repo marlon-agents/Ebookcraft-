@@ -1,0 +1,10 @@
+[package]
+name = "ebookcraft-desktop"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Lightweight native Rust desktop launcher, local loopback server, and offline audiobook WAV/VTT converter for Ebookcraft."
+
+[[bin]]
+name = "ebookcraft-desktop"
+path = "src/main.rs"

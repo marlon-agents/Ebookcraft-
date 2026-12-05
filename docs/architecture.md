@@ -1,17 +1,15 @@
 # Ebookcraft Architecture
 
-Ebookcraft is an open-source (MIT) interactive audiobook reader, multi-voice mixer, and client-side EPUB/Markdown-to-audiobook studio built in **React + TypeScript + Vite + Web Audio API**.
+Ebookcraft is an MIT-licensed audiobook reader, dialogue segmenter, and browser-side EPUB/Markdown converter built in **React + TypeScript + Vite + Web Audio API**.
 
-## 1. Clean-Room Design Methodology
+## 1. Core Design Decisions
 
-The frontend architecture of Ebookcraft was informed by passive, read-only structural observation of modern interactive audiobook UX patterns using [REA (Reverse Engineer Anything)](https://github.com/morluto/rea) against public landing-page frontend bundles (`19` ES modules inspected via CDP, `51,513` AST nodes parsed without executing protected or authenticated flows):
+- **Single playback clock**: One state controller keeps the playback timestamp, active speech segment, speaker label, and waveform progress indicator synchronized.
+- **Word-level alignment tuples**: Storing `[startMs, endMs, segmentId]` per word lets the reader highlight the active token during playback and jump directly to `startMs` when any word is clicked.
+- **Isolated preview audio**: Character voice auditions and synthesized sound effects run independently from the active chapter playback timeline.
+- **Print-inspired typography and localization**: CSS tokens pair display and book serifs (`Fraunces`, `IM Fell English`) with sans and monospace controls (`Inter`, `DM Mono`), a bookshelf spine selector, and four UI locales (`en`, `pt-BR`, `es`, `fr`).
 
-- **Single-source-of-truth playback cursor**: Keeping playback clock, active segment, speaker attribution, and canvas waveform level synchronized through one deterministic state controller.
-- **Word-level alignment tuples**: Storing `[startMs, endMs, segmentId]` tokens per word so users can track reading progress live and click any word to seek audio directly to that offset.
-- **Separate preview / audition channel**: Isolating character voice sticker previews and sound-effect auditions from the main book playback timeline.
-- **Modular i18n & tactile book spread**: Combining a paper-textured spread (`Fraunces`, `IM Fell English`, `Inter`, `DM Mono`) with an interactive bookshelf spine selector and locale switcher.
-
-> **Clean-Room Guarantee**: Zero proprietary code, audio recordings, illustrations, copyrighted texts, or branding were copied into this repository. Every component, synthesizer, parser, cover SVG, and public-domain excerpt in Ebookcraft is original MIT-licensed implementation.
+All parsers, audio synthesizers, cover SVG components, UI views, and included public-domain excerpts in this repository are original MIT-licensed code with no external runtime dependencies or third-party media assets.
 
 ## 2. System Layers
 
@@ -33,12 +31,16 @@ src/
 │   ├── translations.ts           # Typed dictionaries (EN, PT-BR, ES, FR)
 │   └── I18nContext.tsx           # Persistent language state
 └── components/
+    ├── CoverArtwork.tsx          # Clothbound / tripartite editorial cover SVG
     ├── Bookshelf/BookshelfHero.tsx
     ├── Reader/OpenBookSpread.tsx
     ├── Reader/WaveformCanvas.tsx
     ├── Cast/CastShowcase.tsx
     ├── Cast/VoiceStickers.tsx
     ├── Catalog/CatalogWall.tsx
+    ├── Docs/ArchitecturePage.tsx
+    ├── Layout/Header.tsx
+    ├── Layout/Footer.tsx
     ├── Studio/CraftStudioPage.tsx
     └── Settings/TtsSettingsModal.tsx
 ```
@@ -51,9 +53,9 @@ src/
    - `getSeekMsForWord` maps clicks on any rendered word button directly back to its `startMs`.
 
 2. **Pluggable Audio Modes**:
-   - **Demo Synth (`demo-synth`)**: Generates an uncompressed 16-bit mono WAV (`synthesizeAlignedDemoWav`) whose cadence and pitch contour follow each character's `VoiceTimbre`, guaranteeing deterministic offline playback & timeline scrubbing in any environment.
+   - **Demo Synth (`demo-synth`)**: Generates an uncompressed 16-bit mono WAV (`synthesizeAlignedDemoWav`) whose cadence and pitch contour follow each character's `VoiceTimbre`, providing deterministic offline playback and timeline scrubbing without network calls.
    - **Web Speech API (`web-speech`)**: Uses `SpeechSynthesisUtterance` with `onboundary` (`charIndex`) mapped via `buildWordCharOffsets` to highlight words live using native OS voices.
    - **BYOK Endpoints (`byok-openai` / `byok-elevenlabs`)**: Optional Bring-Your-Own-Key adapters for OpenAI `/v1/audio/speech`, self-hosted **Kokoro-FastAPI** / **Piper**, or ElevenLabs `/with-timestamps` (converting character alignments into `WordToken[]`). Keys remain strictly in browser memory.
 
 3. **Procedural Web Audio SFX (`src/audio/sfxMixer.ts`)**:
-   - Synthesizes `rain`, `harbor-waves`, `footsteps`, `door-creak`, `page-turn`, and `chime` dynamically using filtered noise buffers, LFOs, and FM oscillators — requiring zero external audio assets.
+   - Synthesizes `rain`, `harbor-waves`, `footsteps`, `door-creak`, `page-turn`, and `chime` dynamically using filtered noise buffers, LFOs, and FM oscillators without loading external audio files.

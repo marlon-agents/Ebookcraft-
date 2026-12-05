@@ -27,17 +27,27 @@ interface CraftStudioPageProps {
   onTriggerSfx: (kind: SfxKind) => void;
 }
 
-const SAMPLE_PROSE = `# Midnight at the Observatory
+const SAMPLE_PROSE = `# The War of the Worlds
 
-Chapter 1: The Brass Chronometer
+## Chapter II: The Falling Star
 
-Rain tapped softly against the arched glass dome. Elena adjusted the brass chronometer on her workbench while footsteps echoed down the iron corridor.
+Then came the night of the first falling star. It was seen early in the morning, rushing over Winchester eastward, a line of flame high in the atmosphere.
 
-"Have you calibrated the pendulum yet?" asked Marcus from the doorway.
+The early morning was wonderfully still, and the sun, just clearing the pine trees towards Weybridge, was already warm. He did not remember hearing any birds that morning, there was certainly no breeze stirring, and the only sounds were the faint movements from within the cindery cylinder.
 
-"Nearly," Elena replied. "Listen closely—when the chime strikes midnight, the second hand refuses to advance."
+"Good heavens!" said Ogilvy. "There's a man in it—men in it! Half roasted to death! Trying to escape!"
 
-A wooden door creaked behind them, and the sea wind howled across the cliffside.`;
+That sobered him a little; and when he saw Henderson, the London journalist, in his garden, he called over the palings and made himself understood.
+
+"Henderson," he called, "you saw that shooting star last night?"
+
+"Well?" said Henderson.
+
+"It's out on Horsell Common now."
+
+"Good Lord!" said Henderson. "Fallen meteorite! That's good."
+
+"But it's something more than a meteorite. It's a cylinder—an artificial cylinder, man! And there's something inside."`;
 
 export const CraftStudioPage: React.FC<CraftStudioPageProps> = ({
   initialBook,
@@ -45,8 +55,8 @@ export const CraftStudioPage: React.FC<CraftStudioPageProps> = ({
   onTriggerSfx,
 }) => {
   const { t, language } = useI18n();
-  const [title, setTitle] = useState(initialBook?.title ?? "Midnight at the Observatory");
-  const [author, setAuthor] = useState(initialBook?.author ?? "Open Studio Draft");
+  const [title, setTitle] = useState(initialBook?.title ?? "The War of the Worlds");
+  const [author, setAuthor] = useState(initialBook?.author ?? "H. G. Wells");
   const [rawText, setRawText] = useState(() => {
     if (initialBook && initialBook.chapters[0]) {
       return initialBook.chapters[0].segments.map((s) => s.text).join("\n\n");
@@ -74,14 +84,15 @@ export const CraftStudioPage: React.FC<CraftStudioPageProps> = ({
       return res.chapter;
     });
 
+    const isDefaultSample = bookTitle === "The War of the Worlds" && bookAuthor === "H. G. Wells";
     const newBook: BookRecord = {
       id: `studio-${Date.now()}`,
       title: bookTitle,
       author: bookAuthor,
-      year: new Date().getFullYear(),
+      year: initialBook?.year ?? (isDefaultSample ? 1898 : new Date().getFullYear()),
       language,
-      genre: "Studio Production",
-      license: "User Manuscript",
+      genre: isDefaultSample ? "Science fiction" : "Studio Edition",
+      license: isDefaultSample ? "Public Domain" : "User Manuscript",
       synopsis: `Converted in Ebookcraft Studio (${builtChapters.length} chapter${builtChapters.length > 1 ? "s" : ""}).`,
       spineColor: "#284B63",
       spineAccent: "#FFD66F",
@@ -124,7 +135,7 @@ export const CraftStudioPage: React.FC<CraftStudioPageProps> = ({
         rawText,
       });
       const resolvedTitle = title.trim() || parsed.title;
-      compileChaptersToBook(resolvedTitle, author.trim() || "Studio Author", parsed.chapters);
+      compileChaptersToBook(resolvedTitle, author.trim() || "Author", parsed.chapters);
     } catch (err) {
       setStatusError(err instanceof Error ? err.message : "Failed to parse text");
     }

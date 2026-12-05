@@ -3,11 +3,89 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Ebookcraft — Open-Source Interactive Audiobooks & Studio</title>
+    <title>Ebookcraft — Word-Synced Audiobook Reader &amp; EPUB Studio</title>
     <meta
       name="description"
-      content="Open-source interactive audiobook reader with word-level synchronization, multi-voice character casts, Web Audio sound effects, and an EPUB/Markdown-to-audiobook studio."
+      content="MIT-licensed audiobook reader and browser EPUB/Markdown converter with word-level click-to-seek, multi-voice cast routing, Web Audio SFX, and a Rust desktop CLI."
     />
+    <meta
+      name="keywords"
+      content="open source audiobook player, epub to audiobook converter, word synced audiobook reader, multi voice audiobook, web audio sfx, text to speech epub, kokoro tts, piper tts, webvtt audiobook, srt audiobook, rust desktop audiobook, ebookcraft"
+    />
+    <meta name="author" content="Ebookcraft Contributors" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0B1726" />
+    <link rel="canonical" href="https://marlon-agents.github.io/Ebookcraft-/" />
+    <link rel="manifest" href="site.webmanifest" />
+
+    <!-- Open Graph / Social Search Preview -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ebookcraft" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Ebookcraft — Word-Synced Audiobook Reader &amp; EPUB Studio" />
+    <meta
+      property="og:description"
+      content="Read public-domain works with word-level audio sync, route dialogue to distinct character voices, synthesize Web Audio sound cues, or convert EPUB/Markdown files in-browser."
+    />
+    <meta property="og:url" content="https://marlon-agents.github.io/Ebookcraft-/" />
+    <meta property="og:image" content="https://marlon-agents.github.io/Ebookcraft-/og-banner.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="675" />
+    <meta
+      property="og:image:alt"
+      content="Ebookcraft open-book audiobook reader with bookshelf spine selector, waveform progress bar, and word-synced playback controls"
+    />
+
+    <!-- Twitter / X Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Ebookcraft — Word-Synced Audiobook Reader &amp; EPUB Studio" />
+    <meta
+      name="twitter:description"
+      content="Convert EPUB, Markdown, and TXT manuscripts into word-synced multi-voice audiobooks in your browser or with the Rust desktop CLI."
+    />
+    <meta name="twitter:image" content="https://marlon-agents.github.io/Ebookcraft-/og-banner.png" />
+    <meta
+      name="twitter:image:alt"
+      content="Ebookcraft open-book audiobook reader with bookshelf spine selector, waveform progress bar, and word-synced playback controls"
+    />
+
+    <!-- Structured Data (Schema.org SoftwareApplication + SoftwareSourceCode) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": ["SoftwareApplication", "SoftwareSourceCode"],
+        "name": "Ebookcraft",
+        "applicationCategory": "MultimediaApplication",
+        "applicationSubCategory": "Audiobook Player and EPUB Converter",
+        "operatingSystem": "Web, Linux, macOS, Windows",
+        "runtimePlatform": "Web Browser, Native Desktop",
+        "programmingLanguage": ["TypeScript", "Rust"],
+        "inLanguage": ["en", "pt-BR", "es", "fr"],
+        "isAccessibleForFree": true,
+        "license": "https://opensource.org/licenses/MIT",
+        "url": "https://marlon-agents.github.io/Ebookcraft-/",
+        "downloadUrl": "https://github.com/marlon-agents/Ebookcraft-",
+        "codeRepository": "https://github.com/marlon-agents/Ebookcraft-",
+        "softwareVersion": "0.1.0",
+        "description": "MIT-licensed audiobook reader and browser EPUB/Markdown converter with word-level click-to-seek, multi-voice cast routing, Web Audio SFX, and a Rust desktop CLI.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "featureList": [
+          "Bookshelf spine selector and two-page open-book synced reader",
+          "O(log n) binary-search word-level click-to-seek synchronization",
+          "Web Audio API procedural sound effects synthesizer (rain, harbor waves, footsteps, door creak, page turn, chime)",
+          "Browser-side EPUB (JSZip OPF/spine), Markdown, and plain-text dialogue segmenter",
+          "Open exports for Project JSON, WebVTT (.vtt), SubRip (.srt), and 16-bit PCM WAV",
+          "Pure-Rust desktop launcher and offline batch converter CLI"
+        ],
+        "screenshot": "https://marlon-agents.github.io/Ebookcraft-/og-banner.png"
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -22,6 +100,20 @@
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <main style="max-width: 720px; margin: 48px auto; padding: 0 20px; font-family: system-ui, sans-serif; color: #1a1d23;">
+        <h1>Ebookcraft</h1>
+        <p>
+          Ebookcraft is an MIT-licensed open-source audiobook reader and browser EPUB/Markdown-to-audiobook studio
+          with word-level click-to-seek, multi-voice character casts, and Web Audio sound effects.
+        </p>
+        <p>
+          Enable JavaScript to run the interactive reader and Studio in your browser, or view the source code and
+          offline Rust desktop CLI at
+          <a href="https://github.com/marlon-agents/Ebookcraft-">github.com/marlon-agents/Ebookcraft-</a>.
+        </p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

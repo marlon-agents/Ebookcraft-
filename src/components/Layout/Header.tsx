@@ -1,5 +1,5 @@
 import React from "react";
-import { BookOpen, Globe, Settings2, Sparkles } from "lucide-react";
+import { BookOpen, Feather, Globe, Settings2 } from "lucide-react";
 import type { LanguageCode } from "../../audio/types";
 import { useI18n } from "../../i18n/I18nContext";
 
@@ -151,7 +151,7 @@ export const Header: React.FC<HeaderProps> = ({
             className="pill-btn pill-btn--primary"
             onClick={() => onNavigate("studio")}
           >
-            <Sparkles size={15} />
+            <Feather size={15} />
             <span>{t.ctaCraft}</span>
           </button>
         </div>

@@ -1,5 +1,5 @@
 import React from "react";
-import { Pause, Play, Sliders, Volume2, Wand2 } from "lucide-react";
+import { Pause, PenTool, Play, Sliders, Volume2 } from "lucide-react";
 import { formatDurationMs } from "../../audio/syncEngine";
 import type { BookChapter, BookRecord, SfxKind, TtsMode } from "../../audio/types";
 import { useI18n } from "../../i18n/I18nContext";
@@ -84,6 +84,9 @@ export const OpenBookSpread: React.FC<OpenBookSpreadProps> = ({
         <div>
           <CoverArtwork
             title={book.title}
+            author={book.author}
+            year={book.year}
+            chapterLabel={chapter.title}
             palette={book.coverPalette}
             isPlaying={isPlaying}
           />
@@ -172,7 +175,7 @@ export const OpenBookSpread: React.FC<OpenBookSpreadProps> = ({
             onClick={onRemixInStudio}
             style={{ width: "100%", justifyContent: "center" }}
           >
-            <Wand2 size={15} />
+            <PenTool size={15} />
             <span>{t.readerOpenInStudio}</span>
           </button>
         </div>

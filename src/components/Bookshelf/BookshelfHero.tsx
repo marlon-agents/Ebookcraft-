@@ -102,7 +102,7 @@ export const BookshelfHero: React.FC<BookshelfHeroProps> = ({
         boxShadow: "0 20px 54px rgba(9, 19, 32, 0.24)",
       }}
     >
-      <div style={{ textAlign: "center", maxWidth: "740px", margin: "0 auto 38px" }}>
+      <div style={{ textAlign: "center", maxWidth: "920px", margin: "0 auto 38px" }}>
         <p
           style={{
             margin: "0 0 8px",
@@ -130,14 +130,15 @@ export const BookshelfHero: React.FC<BookshelfHeroProps> = ({
         <p
           style={{
             margin: "0 auto 10px",
-            color: "var(--accent-gold)",
-            fontSize: "1.05rem",
-            fontFamily: "var(--font-display)",
+            color: "rgba(249, 246, 239, 0.84)",
+            fontSize: "1.02rem",
+            fontFamily: "var(--font-sans)",
+            maxWidth: "62ch",
           }}
         >
           {t.heroSubtitle}
         </p>
-        <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--ink-inverse-muted)" }}>
+        <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--accent-gold)" }}>
           {t.heroPickBookHint}
         </p>
       </div>
