@@ -1,0 +1,22 @@
+.paper-surface {
+  background-color: var(--bg-paper);
+  background-image:
+    radial-gradient(at 18% 12%, rgba(255, 245, 222, 0.85) 0%, transparent 55%),
+    radial-gradient(at 84% 80%, rgba(235, 224, 200, 0.6) 0%, transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+}
+
+.stage-backdrop {
+  background:
+    radial-gradient(circle at 28% 58%, rgba(164, 92, 34, 0.34) 0%, transparent 52%),
+    radial-gradient(circle at 75% 25%, rgba(44, 88, 128, 0.28) 0%, transparent 54%),
+    linear-gradient(180deg, #091320 0%, #0e1c2e 65%, #111c29 100%);
+  position: relative;
+}
+
+.lavender-band {
+  background-color: var(--bg-lavender);
+  background-image:
+    radial-gradient(at 20% 20%, rgba(255, 255, 255, 0.55) 0%, transparent 50%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n2'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n2)' opacity='0.03'/%3E%3C/svg%3E");
+}
