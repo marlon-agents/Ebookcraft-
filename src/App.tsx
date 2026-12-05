@@ -56,7 +56,7 @@ export const App: React.FC = () => {
   const [currentMs, setCurrentMs] = useState(0);
   const [playbackRate, setPlaybackRate] = useState(1);
   const [ttsConfig, setTtsConfig] = useState<ByokConfig>({
-    mode: "demo-synth",
+    mode: isWebSpeechAvailable() ? "web-speech" : "demo-synth",
     apiKey: "",
     baseUrl: "https://api.openai.com",
     model: "gpt-4o-mini-tts",
@@ -116,7 +116,7 @@ export const App: React.FC = () => {
     }
   }, [isPlaying, activeWordIndex, activeChapter]);
 
-  // Core playback engine (Demo Synth WAV + Web Speech + BYOK)
+  // Core playback engine (Web Speech + Demo Synth WAV + BYOK)
   useEffect(() => {
     stopAllAudio();
     if (!isPlaying) return;
@@ -132,7 +132,16 @@ export const App: React.FC = () => {
       if (segIdx < 0) segIdx = 0;
 
       let active = true;
+      let fallbackTimer: number | null = null;
+      const clearFallback = () => {
+        if (fallbackTimer !== null) {
+          window.clearInterval(fallbackTimer);
+          fallbackTimer = null;
+        }
+      };
+
       const playSegment = (idx: number, wordOffsetInSeg: number) => {
+        clearFallback();
         if (!active || idx >= activeChapter.segments.length) {
           setIsPlaying(false);
           setCurrentMs(0);
@@ -141,6 +150,17 @@ export const App: React.FC = () => {
         const seg = activeChapter.segments[idx];
         const voiceProfile =
           activeBook.cast.find((v) => v.id === seg.voiceId) ?? activeBook.cast[0];
+        const segStartMs = seg.words[wordOffsetInSeg]?.startMs ?? seg.words[0]?.startMs ?? 0;
+        const segEndMs = seg.words[seg.words.length - 1]?.endMs ?? segStartMs;
+        const startedAt = performance.now();
+        let sawBoundary = false;
+
+        setCurrentMs(segStartMs);
+        fallbackTimer = window.setInterval(() => {
+          if (!active || sawBoundary) return;
+          const next = segStartMs + (performance.now() - startedAt) * playbackRate * voiceProfile.rate;
+          setCurrentMs(Math.min(next, segEndMs));
+        }, 60);
 
         speechCleanupRef.current = speakSegmentWithWebSpeech({
           segment: seg,
@@ -149,13 +169,17 @@ export const App: React.FC = () => {
           playbackRate,
           language: activeBook.language,
           onWordBoundary: (globalIdx) => {
+            sawBoundary = true;
+            clearFallback();
             const w = activeChapter.words[globalIdx];
             if (w) setCurrentMs(w.startMs);
           },
           onEnd: () => {
+            clearFallback();
             playSegment(idx + 1, 0);
           },
           onError: () => {
+            clearFallback();
             setEngineNotice(
               "Browser Web Speech voices unavailable here; switched to Demo Synth.",
             );
@@ -175,6 +199,7 @@ export const App: React.FC = () => {
 
       return () => {
         active = false;
+        clearFallback();
         stopAllAudio();
       };
     }

@@ -35,6 +35,34 @@ export function mapCharIndexToWordIndex(offsets: readonly number[], charIndex: n
   return best;
 }
 
+export function pickVoiceForProfile(
+  language: string,
+  profile: VoiceProfile,
+): SpeechSynthesisVoice | null {
+  if (!isWebSpeechAvailable()) return null;
+  const voices = window.speechSynthesis.getVoices();
+  if (!voices.length) return null;
+
+  const targetLang = language.toLowerCase().startsWith("pt") ? "pt" : "en";
+  const matching = voices.filter((v) => v.lang.toLowerCase().startsWith(targetLang));
+  const pool = matching.length > 0 ? matching : voices;
+
+  const isFemaleTimbre = profile.timbre === "crisp-alto";
+  const femaleHint = /female|zira|aria|jenny|samantha|victoria|karen|maria|francisca|luciana|google uk english female/i;
+  const maleHint = /male|david|mark|daniel|alex|ryan|antonio|ricardo|google uk english male/i;
+
+  if (isFemaleTimbre) {
+    const f = pool.find((v) => femaleHint.test(v.name));
+    if (f) return f;
+  } else if (profile.timbre === "deep-bass" || profile.timbre === "warm-baritone") {
+    const m = pool.find((v) => maleHint.test(v.name));
+    if (m) return m;
+  }
+
+  const hash = Array.from(profile.id).reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+  return pool[hash % pool.length] ?? pool[0];
+}
+
 export function speakSegmentWithWebSpeech(params: {
   segment: SpeechSegment;
   voiceProfile: VoiceProfile;
@@ -59,7 +87,11 @@ export function speakSegmentWithWebSpeech(params: {
   const textToSpeak = sliceWords.map((w) => w.text).join(" ");
   const offsets = buildWordCharOffsets(sliceWords);
   const utterance = new SpeechSynthesisUtterance(textToSpeak);
-  utterance.lang = params.language === "pt-BR" ? "pt-BR" : params.language;
+  utterance.lang = params.language === "pt-BR" ? "pt-BR" : "en-US";
+  const chosenVoice = pickVoiceForProfile(params.language, params.voiceProfile);
+  if (chosenVoice) {
+    utterance.voice = chosenVoice;
+  }
   utterance.pitch = Math.max(0.5, Math.min(2, params.voiceProfile.pitch));
   utterance.rate = Math.max(0.5, Math.min(2, params.voiceProfile.rate * params.playbackRate));
 
