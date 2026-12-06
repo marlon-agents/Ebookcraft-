@@ -188,7 +188,7 @@ export const CraftStudioPage: React.FC<CraftStudioPageProps> = ({
           alignItems: "start",
         }}
       >
-        {/* Step 1: Import EPUB / TXT / MD */}
+        {/* Step 1: Import EPUB / PDF / TXT / MD */}
         <div
           className="paper-surface"
           style={{
@@ -225,7 +225,7 @@ export const CraftStudioPage: React.FC<CraftStudioPageProps> = ({
             <span style={{ fontSize: "0.9rem", fontWeight: 600 }}>{t.studioDropHint}</span>
             <input
               type="file"
-              accept=".epub,.md,.markdown,.txt"
+              accept=".epub,.pdf,.md,.markdown,.txt"
               onChange={handleFileChange}
               style={{ display: "none" }}
             />

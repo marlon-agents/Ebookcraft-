@@ -222,6 +222,70 @@ export async function parseEbookInput(input: {
     return parseEpubBuffer(buf, input.name.replace(/\.epub$/i, ""));
   }
 
+  if (/\.pdf$/i.test(input.name)) {
+    const buf = input.buffer ?? (await input.arrayBuffer?.());
+    if (!buf) throw new Error("Missing binary data for PDF file.");
+    return parsePdfBuffer(buf, input.name.replace(/\.pdf$/i, ""));
+  }
+
   const text = input.rawText ?? (await input.text?.()) ?? "";
   return parsePlainTextOrMarkdown(text, input.name);
+}
+
+/**
+ * Parse a PDF document entirely in browser memory using pdfjs-dist,
+ * reconstructing visual lines so chapter headings split cleanly.
+ */
+export async function parsePdfBuffer(
+  buffer: ArrayBuffer | Uint8Array,
+  fallbackTitle = "Untitled PDF",
+): Promise<ParsedManuscript> {
+  const pdfjsLib = await import("pdfjs-dist");
+  if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
+      "pdfjs-dist/build/pdf.worker.min.mjs",
+      import.meta.url,
+    ).toString();
+  }
+
+  const data = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
+  const loadingTask = pdfjsLib.getDocument({ data });
+  const doc = await loadingTask.promise;
+
+  const pageTexts: string[] = [];
+  for (let pageNum = 1; pageNum <= doc.numPages; pageNum += 1) {
+    const page = await doc.getPage(pageNum);
+    const textContent = await page.getTextContent();
+    const lines: string[] = [];
+    let currentLine = "";
+    let lastY: number | null = null;
+
+    for (const item of textContent.items) {
+      if (!("str" in item)) continue;
+      const y = Array.isArray(item.transform) ? Math.round(item.transform[5]) : null;
+      if (lastY !== null && y !== null && Math.abs(y - lastY) > 3) {
+        if (currentLine.trim()) lines.push(currentLine.trim());
+        currentLine = item.str;
+      } else {
+        currentLine = currentLine ? `${currentLine} ${item.str}` : item.str;
+      }
+      lastY = y;
+      if ("hasEOL" in item && item.hasEOL) {
+        if (currentLine.trim()) lines.push(currentLine.trim());
+        currentLine = "";
+        lastY = null;
+      }
+    }
+    if (currentLine.trim()) lines.push(currentLine.trim());
+    if (lines.length > 0) {
+      pageTexts.push(lines.join("\n"));
+    }
+  }
+
+  const combined = pageTexts.join("\n\n").trim();
+  if (!combined) {
+    throw new Error("PDF parsed, but no selectable text was found (it may be scanned images).");
+  }
+
+  return parsePlainTextOrMarkdown(combined, `${fallbackTitle}.txt`);
 }

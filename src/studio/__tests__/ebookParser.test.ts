@@ -1,6 +1,6 @@
 import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
-import { parseEpubBuffer, parsePlainTextOrMarkdown } from "../ebookParser";
+import { parseEbookInput, parseEpubBuffer, parsePlainTextOrMarkdown } from "../ebookParser";
 
 describe("ebookParser", () => {
   it("parses a valid EPUB zip archive via container.xml -> OPF spine", async () => {
@@ -60,5 +60,30 @@ describe("ebookParser", () => {
     expect(parsed.chapters).toHaveLength(2);
     expect(parsed.chapters[0].title).toBe("Arrival");
     expect(parsed.chapters[1].title).toBe("Departure");
+  });
+
+  it("splits Portuguese Roman-numeral chapters and skips empty TOC entries", async () => {
+    const extractedPdfText = [
+      "Sumário",
+      "Capítulo I",
+      "Capítulo II",
+      "Capítulo I",
+      "Uma vez, quando eu tinha seis anos, vi uma imagem magnífica.",
+      "Capítulo II",
+      "Então eu vivi a minha vida sozinho no deserto.",
+    ].join("\n");
+
+    const parsed = parsePlainTextOrMarkdown(extractedPdfText, "livro.txt");
+    expect(parsed.chapters.map((c) => c.title)).toEqual([
+      "Chapter 1",
+      "Capítulo I",
+      "Capítulo II",
+    ]);
+    expect(parsed.chapters[1].text).toContain("seis anos");
+    expect(parsed.chapters[2].text).toContain("deserto");
+
+    await expect(parseEbookInput({ name: "empty.pdf" })).rejects.toThrow(
+      "Missing binary data for PDF file.",
+    );
   });
 });
