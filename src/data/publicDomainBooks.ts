@@ -466,6 +466,126 @@ export const PUBLIC_DOMAIN_BOOKS: BookRecord[] = [
   }),
 
   makeBook({
+    id: "o-pequeno-principe",
+    title: "O Pequeno Príncipe",
+    author: "Antoine de Saint-Exupéry",
+    year: 1943,
+    language: "pt-BR",
+    genre: "Fábula poética",
+    synopsis:
+      "Um piloto perdido no deserto do Saara encontra um pequeno príncipe vindo de outro planeta, em uma jornada sobre amizade, amor e o essencial invisível aos olhos.",
+    spineColor: "#1D4E89",
+    spineAccent: "#F7B801",
+    coverPalette: ["#0F2C59", "#1D4E89", "#F7B801"],
+    cast: [
+      {
+        id: "aviador",
+        name: "Aviador",
+        role: "narrator",
+        pitch: 0.94,
+        rate: 0.98,
+        timbre: "warm-baritone",
+        description: "Narrador reflexivo perdido no Saara",
+        sampleLine: "Quando eu tinha seis anos, vi uma vez uma estampa magnífica num livro sobre a floresta virgem.",
+        accentColor: "#2B6CB0",
+      },
+      {
+        id: "principe",
+        name: "Pequeno Príncipe",
+        role: "character",
+        pitch: 1.24,
+        rate: 1.03,
+        timbre: "bright-tenor",
+        description: "Voz jovem, curiosa e serena",
+        sampleLine: "— Por favor... desenha-me um carneiro!",
+        accentColor: "#D97706",
+      },
+    ],
+    chapters: [
+      {
+        id: "pp-ch1",
+        title: "Capítulo I — A Jiboia e o Chapéu",
+        segments: [
+          {
+            id: "pp-1",
+            speaker: "Aviador",
+            voiceId: "aviador",
+            sfxCues: [{ type: "page-turn", atWordIndex: 0, label: "Folha do livro" }],
+            text: "Quando eu tinha seis anos, vi uma vez uma estampa magnífica num livro sobre a floresta virgem que se chamava Histórias Vividas. Representava uma jiboia engolindo uma fera.",
+          },
+          {
+            id: "pp-2",
+            speaker: "Aviador",
+            voiceId: "aviador",
+            text: "As jiboias engolem a presa inteira, sem mastigar. Depois não podem mais se mexer e dormem os seis meses da digestão.",
+          },
+          {
+            id: "pp-3",
+            speaker: "Aviador",
+            voiceId: "aviador",
+            text: "Mostrei minha obra-prima às pessoas grandes e perguntei se o meu desenho lhes metia medo. Responderam-me: por que um chapéu faria medo?",
+          },
+        ],
+      },
+      {
+        id: "pp-ch2",
+        title: "Capítulo II — O Encontro no Deserto",
+        segments: [
+          {
+            id: "pp-4",
+            speaker: "Aviador",
+            voiceId: "aviador",
+            text: "Vivi assim sozinho, sem ninguém com quem conversar de verdade, até o dia em que sofri uma pane no deserto do Saara, há seis anos.",
+          },
+          {
+            id: "pp-5",
+            speaker: "Pequeno Príncipe",
+            voiceId: "principe",
+            sfxCues: [{ type: "chime", atWordIndex: 0, label: "Despertar no deserto" }],
+            text: "— Por favor... desenha-me um carneiro!",
+          },
+          {
+            id: "pp-6",
+            speaker: "Aviador",
+            voiceId: "aviador",
+            text: "— Hein! — disse eu, levantando-me de um salto, como se tivesse levado um raio. Olhei bem ao redor e vi um homenzinho extraordinário que me examinava com gravidade.",
+          },
+        ],
+      },
+      {
+        id: "pp-ch3",
+        title: "Capítulo III — O Planeta Pequeno",
+        segments: [
+          {
+            id: "pp-7",
+            speaker: "Aviador",
+            voiceId: "aviador",
+            text: "Levei muito tempo para compreender de onde ele vinha. O pequeno príncipe, que me fazia muitas perguntas, parecia nunca ouvir as minhas.",
+          },
+          {
+            id: "pp-8",
+            speaker: "Pequeno Príncipe",
+            voiceId: "principe",
+            text: "— O que é essa coisa? — perguntou ele apontando para o meu avião.",
+          },
+          {
+            id: "pp-9",
+            speaker: "Aviador",
+            voiceId: "aviador",
+            text: "— Não é uma coisa. Ele voa. É um avião. É o meu avião.",
+          },
+          {
+            id: "pp-10",
+            speaker: "Pequeno Príncipe",
+            voiceId: "principe",
+            text: "— Como assim? Você caiu do céu? Ah! Que engraçado! — disse o pequeno príncipe, soltando uma linda risada.",
+          },
+        ],
+      },
+    ],
+  }),
+
+  makeBook({
     id: "frankenstein",
     title: "Frankenstein",
     author: "Mary Shelley",
