@@ -9,6 +9,7 @@ import { WaveformCanvas } from "./WaveformCanvas";
 interface OpenBookSpreadProps {
   book: BookRecord;
   chapter: BookChapter;
+  chapterIndex?: number;
   isPlaying: boolean;
   currentMs: number;
   activeWordIndex: number;
@@ -21,11 +22,13 @@ interface OpenBookSpreadProps {
   onTtsModeChange: (mode: TtsMode) => void;
   onTriggerSfx: (kind: SfxKind) => void;
   onRemixInStudio: () => void;
+  onSelectChapter?: (index: number) => void;
 }
 
 export const OpenBookSpread: React.FC<OpenBookSpreadProps> = ({
   book,
   chapter,
+  chapterIndex = 0,
   isPlaying,
   currentMs,
   activeWordIndex,
@@ -38,6 +41,7 @@ export const OpenBookSpread: React.FC<OpenBookSpreadProps> = ({
   onTtsModeChange,
   onTriggerSfx,
   onRemixInStudio,
+  onSelectChapter,
 }) => {
   const { t } = useI18n();
   const totalMs = Math.max(1, chapter.totalDurationMs);
@@ -247,18 +251,89 @@ export const OpenBookSpread: React.FC<OpenBookSpreadProps> = ({
             )}
           </div>
 
-          <h3
+          <div
             style={{
-              margin: "0 0 12px",
-              fontFamily: "var(--font-mono)",
-              fontSize: "0.78rem",
-              color: "var(--ink-muted)",
-              textTransform: "uppercase",
-              letterSpacing: "0.05em",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "8px",
+              flexWrap: "wrap",
+              marginBottom: "12px",
             }}
           >
-            {chapter.title}
-          </h3>
+            <h3
+              style={{
+                margin: 0,
+                fontFamily: "var(--font-mono)",
+                fontSize: "0.78rem",
+                color: "var(--ink-muted)",
+                textTransform: "uppercase",
+                letterSpacing: "0.05em",
+              }}
+            >
+              {chapter.title}
+            </h3>
+
+            {book.chapters.length > 1 && onSelectChapter && (
+              <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                <button
+                  type="button"
+                  aria-label="Previous chapter"
+                  disabled={chapterIndex <= 0}
+                  onClick={() => onSelectChapter(chapterIndex - 1)}
+                  style={{
+                    padding: "2px 8px",
+                    borderRadius: "6px",
+                    border: "1px solid var(--border-paper)",
+                    background: "rgba(255,255,255,0.65)",
+                    cursor: chapterIndex <= 0 ? "not-allowed" : "pointer",
+                    opacity: chapterIndex <= 0 ? 0.45 : 1,
+                    fontSize: "0.78rem",
+                  }}
+                >
+                  ‹
+                </button>
+                <select
+                  aria-label="Chapter selector"
+                  value={chapterIndex}
+                  onChange={(e) => onSelectChapter(Number(e.target.value))}
+                  style={{
+                    maxWidth: "180px",
+                    padding: "2px 6px",
+                    borderRadius: "6px",
+                    border: "1px solid var(--border-paper)",
+                    background: "rgba(255,255,255,0.8)",
+                    fontSize: "0.76rem",
+                    fontFamily: "var(--font-mono)",
+                  }}
+                >
+                  {book.chapters.map((ch, idx) => (
+                    <option key={ch.id} value={idx}>
+                      {idx + 1}/{book.chapters.length} · {ch.title}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  aria-label="Next chapter"
+                  disabled={chapterIndex >= book.chapters.length - 1}
+                  onClick={() => onSelectChapter(chapterIndex + 1)}
+                  style={{
+                    padding: "2px 8px",
+                    borderRadius: "6px",
+                    border: "1px solid var(--border-paper)",
+                    background: "rgba(255,255,255,0.65)",
+                    cursor:
+                      chapterIndex >= book.chapters.length - 1 ? "not-allowed" : "pointer",
+                    opacity: chapterIndex >= book.chapters.length - 1 ? 0.45 : 1,
+                    fontSize: "0.78rem",
+                  }}
+                >
+                  ›
+                </button>
+              </div>
+            )}
+          </div>
 
           {/* Word-by-word interactive synced prose */}
           <div

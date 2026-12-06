@@ -51,6 +51,7 @@ export const App: React.FC = () => {
   }, []);
   const [books, setBooks] = useState<BookRecord[]>(PUBLIC_DOMAIN_BOOKS);
   const [activeBookId, setActiveBookId] = useState<string>(PUBLIC_DOMAIN_BOOKS[0].id);
+  const [activeChapterIdx, setActiveChapterIdx] = useState(0);
   const [studioSeedBook, setStudioSeedBook] = useState<BookRecord | null>(null);
 
   const [isPlaying, setIsPlaying] = useState(false);
@@ -74,7 +75,8 @@ export const App: React.FC = () => {
     () => books.find((b) => b.id === activeBookId) ?? books[0],
     [books, activeBookId],
   );
-  const activeChapter = activeBook.chapters[0];
+  const safeChapterIdx = Math.min(activeChapterIdx, Math.max(0, activeBook.chapters.length - 1));
+  const activeChapter = activeBook.chapters[safeChapterIdx];
 
   const activeWordIndex = useMemo(() => {
     if (!isPlaying && currentMs === 0) return -1;
@@ -99,10 +101,31 @@ export const App: React.FC = () => {
       setIsPlaying(false);
       setCurrentMs(0);
       setActiveBookId(bookId);
+      setActiveChapterIdx(0);
       setEngineNotice(null);
     },
     [stopAllAudio],
   );
+
+  const handleSelectChapter = useCallback(
+    (chapterIdx: number) => {
+      stopAllAudio();
+      triggeredSegmentsRef.current.clear();
+      setCurrentMs(0);
+      setActiveChapterIdx(Math.max(0, Math.min(chapterIdx, activeBook.chapters.length - 1)));
+    },
+    [stopAllAudio, activeBook.chapters.length],
+  );
+
+  const advanceChapterOrStop = useCallback(() => {
+    triggeredSegmentsRef.current.clear();
+    setCurrentMs(0);
+    if (safeChapterIdx + 1 < activeBook.chapters.length) {
+      setActiveChapterIdx(safeChapterIdx + 1);
+    } else {
+      setIsPlaying(false);
+    }
+  }, [safeChapterIdx, activeBook.chapters.length]);
 
   // Trigger segment SFX cues once per playback pass
   useEffect(() => {
@@ -149,8 +172,7 @@ export const App: React.FC = () => {
           currentObjectUrl = null;
         }
         if (!active || idx >= activeChapter.segments.length) {
-          setIsPlaying(false);
-          setCurrentMs(0);
+          if (active) advanceChapterOrStop();
           return;
         }
         const seg = activeChapter.segments[idx];
@@ -248,8 +270,7 @@ export const App: React.FC = () => {
       const playSegment = (idx: number, wordOffsetInSeg: number) => {
         clearFallback();
         if (!active || idx >= activeChapter.segments.length) {
-          setIsPlaying(false);
-          setCurrentMs(0);
+          if (active) advanceChapterOrStop();
           return;
         }
         const seg = activeChapter.segments[idx];
@@ -335,9 +356,8 @@ export const App: React.FC = () => {
           audio.currentTime = currentMs / 1000;
           audioElRef.current = audio;
           audio.onended = () => {
-            setIsPlaying(false);
-            setCurrentMs(0);
             URL.revokeObjectURL(url);
+            advanceChapterOrStop();
           };
           await audio.play().catch(() => {});
         } catch (err) {
@@ -389,10 +409,8 @@ export const App: React.FC = () => {
       const elapsed = (performance.now() - startTime) * playbackRate;
       const next = initialOffset + elapsed;
       if (next >= totalMs) {
-        setIsPlaying(false);
-        setCurrentMs(0);
-        triggeredSegmentsRef.current.clear();
         window.clearInterval(interval);
+        advanceChapterOrStop();
       } else {
         setCurrentMs(next);
       }
@@ -405,7 +423,7 @@ export const App: React.FC = () => {
         URL.revokeObjectURL(objectUrl);
       }
     };
-  }, [isPlaying, activeChapter, activeBook, playbackRate, ttsConfig, stopAllAudio]);
+  }, [isPlaying, activeChapter, activeBook, playbackRate, ttsConfig, stopAllAudio, advanceChapterOrStop]);
 
   const handleTogglePlay = () => {
     if (!isPlaying && currentMs >= activeChapter.totalDurationMs) {
@@ -454,6 +472,7 @@ export const App: React.FC = () => {
   const handleSendFromStudio = (craftedBook: BookRecord) => {
     setBooks((prev) => [craftedBook, ...prev.filter((b) => b.id !== craftedBook.id)]);
     setActiveBookId(craftedBook.id);
+    setActiveChapterIdx(0);
     setCurrentMs(0);
     setIsPlaying(false);
     setRoute("home");
@@ -511,6 +530,8 @@ export const App: React.FC = () => {
               <OpenBookSpread
                 book={activeBook}
                 chapter={activeChapter}
+                chapterIndex={safeChapterIdx}
+                onSelectChapter={handleSelectChapter}
                 isPlaying={isPlaying}
                 currentMs={currentMs}
                 activeWordIndex={activeWordIndex}
